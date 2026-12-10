@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="brand/trimora-logo-on-light.png" alt="Trimora" width="260">
+  <img src="brand/trimora-logo.png" alt="Trimora" width="360">
 </p>
 
 # Trimora: barbershop booking
