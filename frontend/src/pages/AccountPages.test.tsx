@@ -1,9 +1,11 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import type { UserEvent } from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { customerPassword, goodResetToken, installMockApi } from "@/test/mock-api";
-import { renderApp } from "@/test/render";
+import { preloadPages, renderApp } from "@/test/render";
+
+beforeAll(preloadPages, 30_000);
 
 afterEach(() => {
   vi.unstubAllGlobals();

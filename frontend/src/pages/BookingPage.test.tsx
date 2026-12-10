@@ -1,11 +1,13 @@
 import { screen, waitFor, within } from "@testing-library/react";
 import type { UserEvent } from "@testing-library/user-event";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { errorResponse, installMockApi } from "@/test/mock-api";
-import { renderApp } from "@/test/render";
+import { preloadPages, renderApp } from "@/test/render";
 
 const PAYMENT_NOTICE = "No online payment is required. You will pay directly at the barbershop after your appointment.";
+
+beforeAll(preloadPages, 30_000);
 
 afterEach(() => {
   vi.unstubAllGlobals();
