@@ -1,0 +1,17 @@
+{% extends "admin/base_site.html" %}
+
+{% block bodyclass %}{{ block.super }} login{% endblock %}
+{% block usertools %}{% endblock %}
+{% block nav-global %}{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content_title %}{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+
+{% block content %}
+<div id="content-main">
+  <p class="errornote">
+    Too many unsuccessful sign-in attempts. For your security, sign-in has been paused.
+    Please try again in {{ lockout_minutes }} minute{{ lockout_minutes|pluralize }}.
+  </p>
+</div>
+{% endblock %}

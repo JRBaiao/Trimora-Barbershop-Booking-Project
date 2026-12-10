@@ -1,0 +1,35 @@
+{% autoescape off %}Hi {{ customer_first_name }},
+
+{% if is_update %}Your appointment at {{ business.name }} has been updated. Here are the new details.{% else %}Thank you for booking with {{ business.name }}. Your appointment is confirmed.{% endif %}
+
+BOOKING REFERENCE: {{ appointment.reference }}
+
+Service:   {{ appointment.service.name }}
+Barber:    {{ appointment.barber.full_name }}
+Date:      {{ date_label }}
+Time:      {{ time_label }} ({{ timezone_label }})
+Duration:  {{ appointment.duration_minutes }} minutes
+Total:     {{ price_label }}
+
+PAYMENT
+No online payment is required. You will pay directly at the barbershop after your appointment.
+
+WHERE TO FIND US
+{{ business.name }}
+{{ business.full_address }}{% if business.maps_url %}
+Map: {{ business.maps_url }}{% endif %}
+
+CONTACT
+Phone: {{ business.phone }}
+Email: {{ business.email }}
+
+CANCELLING OR RESCHEDULING
+To cancel or change your appointment, call us on {{ business.phone }} or reply to this email, quoting your booking reference {{ appointment.reference }}. Please give us at least {{ business.cancellation_notice_hours }} hours' notice.
+
+{{ business.cancellation_policy }}
+
+See you soon,
+The {{ business.name }} team
+
+You are receiving this email because an appointment was booked with this address at {{ business.name }}. We only use your details to manage this appointment.
+{% endautoescape %}

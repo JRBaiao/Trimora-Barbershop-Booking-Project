@@ -1,0 +1,31 @@
+{% extends "admin/base.html" %}
+{% load static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Django site admin') }}{% endblock %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="stylesheet" href="{% static 'trimora/admin.css' %}">
+{% endblock %}
+
+{% block branding %}
+  <div id="site-name">
+    <a href="{% url 'admin:index' %}" class="trimora-brand">
+      <img src="{% static 'trimora/logo-mark-light.png' %}" alt="" class="trimora-mark" width="109" height="96">
+      <span>{{ site_header|default:_('Django administration') }}</span>
+      <span class="trimora-sub">Staff area</span>
+    </a>
+  </div>
+  {% if user.is_anonymous %}
+    {% include "admin/color_theme_toggle.html" %}
+  {% endif %}
+{% endblock %}
+
+{% block userlinks %}
+  {% if user.barber_profile %}
+    <a href="{% url 'admin:scheduling_appointment_my_schedule' %}">My schedule</a> /
+  {% endif %}
+  {{ block.super }}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}

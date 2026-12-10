@@ -1,0 +1,213 @@
+/* Trimora admin theme: palette from the public website applied through
+   Django admin's CSS custom properties. */
+:root,
+html[data-theme="light"] {
+  --primary: #1c1c1c;
+  --secondary: #101010;
+  --accent: #c6a15b;
+  --primary-fg: #ffffff;
+  --header-color: #f7f5f0;
+  --header-branding-color: #c6a15b;
+  --header-bg: #101010;
+  --header-link-color: #f7f5f0;
+  --breadcrumbs-bg: #1c1c1c;
+  --breadcrumbs-link-fg: #c6a15b;
+  --breadcrumbs-fg: #d4d4d4;
+  --link-fg: #8a6a2f;
+  --link-hover-color: #5f4920;
+  --link-selected-fg: #5f4920;
+  --button-bg: #1c1c1c;
+  --button-hover-bg: #c6a15b;
+  --default-button-bg: #c6a15b;
+  --default-button-hover-bg: #a8864a;
+  --selected-row: #f4ecdc;
+  --body-quiet-color: #6b6b6b;
+  --object-tools-bg: #1c1c1c;
+  --object-tools-hover-bg: #c6a15b;
+}
+
+html[data-theme="dark"] {
+  --primary: #1c1c1c;
+  --secondary: #101010;
+  --accent: #c6a15b;
+  --header-bg: #0b0b0b;
+  --header-branding-color: #c6a15b;
+  --breadcrumbs-bg: #1c1c1c;
+  --link-fg: #d9bd85;
+  --link-hover-color: #f0dcb4;
+  --button-hover-bg: #c6a15b;
+  --default-button-bg: #c6a15b;
+  --default-button-hover-bg: #a8864a;
+  --selected-row: #2a2418;
+}
+
+.trimora-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  font-weight: 600;
+}
+
+/* TM monogram (cream and gold): the admin header is dark in both themes. */
+.trimora-mark {
+  display: block;
+  width: auto;
+  height: 2.25rem;
+}
+
+.trimora-sub {
+  font-size: 0.7rem;
+  letter-spacing: 0.12em;
+  color: #a3a3a3;
+  font-weight: 400;
+}
+
+.button.default,
+input[type="submit"].default,
+.submit-row input.default {
+  color: #101010;
+  font-weight: 600;
+}
+
+.trimora-badge {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  white-space: nowrap;
+}
+
+.trimora-badge--confirmed { background: #e8f0fe; color: #1a4fb5; }
+.trimora-badge--completed { background: #e6f4ea; color: #1e6b35; }
+.trimora-badge--cancelled { background: #f1f1f1; color: #555; }
+.trimora-badge--no_show   { background: #fdecea; color: #a1281c; }
+.trimora-badge--sent      { background: #e6f4ea; color: #1e6b35; }
+.trimora-badge--failed    { background: #fdecea; color: #a1281c; }
+.trimora-badge--pending   { background: #fff4e0; color: #8a5a00; }
+.trimora-badge--skipped   { background: #f1f1f1; color: #555; }
+
+.trimora-thumb {
+  width: 44px;
+  height: 44px;
+  object-fit: cover;
+  border-radius: 4px;
+}
+
+/* "My schedule": a barber's agenda, readable on a phone. */
+.trimora-schedule { max-width: 760px; }
+
+.trimora-schedule__notice {
+  padding: 1rem 1.25rem;
+  border-left: 3px solid var(--accent);
+  background: var(--darkened-bg);
+}
+
+.trimora-schedule__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-bottom: 1.25rem;
+}
+
+.trimora-schedule__range { margin: 0; font-weight: 600; }
+
+.trimora-schedule__nav,
+.trimora-schedule__jump {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.trimora-schedule__nav a.button { display: inline-block; }
+
+.trimora-day {
+  margin-bottom: 1rem;
+  border: 1px solid var(--hairline-color);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.trimora-day--today { border-color: var(--accent); }
+
+.trimora-day__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin: 0;
+  padding: 0.6rem 1rem;
+  background: var(--darkened-bg);
+  color: var(--body-fg);
+  font-size: 0.95rem;
+  text-transform: none;
+  letter-spacing: normal;
+}
+
+.trimora-day__count {
+  margin-left: auto;
+  font-weight: 400;
+  font-size: 0.8rem;
+  color: var(--body-quiet-color);
+}
+
+.trimora-day__empty {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  color: var(--body-quiet-color);
+}
+
+.trimora-day__list { margin: 0; padding: 0; list-style: none; }
+
+.trimora-appt {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--hairline-color);
+  list-style: none;
+}
+
+.trimora-day__list .trimora-appt:first-child { border-top: 0; }
+
+.trimora-appt__time {
+  flex: 0 0 4.5rem;
+  font-size: 1.05rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.trimora-appt__time span {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 400;
+  color: var(--body-quiet-color);
+}
+
+.trimora-appt__body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 0.15rem;
+  min-width: 0;
+}
+
+.trimora-appt__name { font-size: 1rem; font-weight: 600; }
+.trimora-appt__service { color: var(--body-quiet-color); }
+
+.trimora-appt__notes {
+  margin: 0.25rem 0 0;
+  padding: 0;
+  font-style: italic;
+  overflow-wrap: anywhere;
+}
+
+.trimora-schedule__footer {
+  margin-top: 1.25rem;
+  color: var(--body-quiet-color);
+}

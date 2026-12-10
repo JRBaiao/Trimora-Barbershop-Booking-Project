@@ -1,0 +1,83 @@
+# Trimora production web server.
+# The nginx image renders this template at start-up, substituting
+# ${BACKEND_UPSTREAM} and ${DJANGO_ADMIN_URL} from the environment.
+
+# Keep the original scheme when a TLS proxy (Caddy) sits in front of nginx.
+map $http_x_forwarded_proto $forwarded_proto {
+    default $http_x_forwarded_proto;
+    ""      $scheme;
+}
+
+upstream django {
+    server ${BACKEND_UPSTREAM};
+    keepalive 16;
+}
+
+server {
+    listen 8080;
+    listen [::]:8080;
+    server_name _;
+    server_tokens off;
+
+    root /usr/share/nginx/html;
+
+    # Admin photo uploads are validated at 5 MB by Django.
+    client_max_body_size 6m;
+
+    gzip on;
+    gzip_vary on;
+    gzip_min_length 1024;
+    gzip_types text/css application/javascript application/json image/svg+xml;
+
+    location = /healthz {
+        access_log off;
+        default_type text/plain;
+        return 200 "ok\n";
+    }
+
+    # ---- Django: public API, admin and the admin's static files -----------
+    location /api/ {
+        include /etc/nginx/snippets/proxy.conf;
+    }
+
+    location /${DJANGO_ADMIN_URL} {
+        include /etc/nginx/snippets/proxy.conf;
+    }
+
+    location /static/ {
+        # WhiteNoise serves these with long-lived cache headers.
+        include /etc/nginx/snippets/proxy.conf;
+    }
+
+    # ---- Uploaded images, straight from the shared media volume -----------
+    location ~* ^/media/(.+\.(?:jpe?g|png|webp))$ {
+        alias /srv/media/$1;
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "public, max-age=604800";
+    }
+
+    location /media/ {
+        # Only image files are ever served from uploads.
+        return 404;
+    }
+
+    # ---- The React single-page app ----------------------------------------
+    location /assets/ {
+        # Fingerprinted by Vite: safe to cache forever.
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "public, max-age=31536000, immutable";
+        try_files $uri =404;
+    }
+
+    location /images/ {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "public, max-age=604800";
+        try_files $uri =404;
+    }
+
+    location / {
+        include /etc/nginx/snippets/security-headers.conf;
+        add_header Cache-Control "no-cache";
+        try_files $uri $uri/ /index.html;
+    }
+}

@@ -1,0 +1,78 @@
+{% extends "admin/base_site.html" %}
+
+{% block bodyclass %}{{ block.super }} trimora-schedule-page{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Home</a>
+  &rsaquo; <a href="{% url 'admin:scheduling_appointment_changelist' %}">Appointments</a>
+  &rsaquo; My schedule
+</div>
+{% endblock %}
+
+{% block content %}
+<div id="content-main" class="trimora-schedule">
+  {% if not barber %}
+    <p class="trimora-schedule__notice">
+      Your account isn't linked to a barber yet, so there is no schedule to show.
+      An administrator can link it under <strong>Barbers</strong> &rarr; your profile &rarr; <strong>Staff login</strong>.
+    </p>
+  {% else %}
+    <div class="trimora-schedule__bar">
+      <p class="trimora-schedule__range">
+        {{ first_day|date:"D j M" }} &ndash; {{ last_day|date:"D j M Y" }}
+        &middot; {{ total }} appointment{{ total|pluralize }}
+      </p>
+      <nav class="trimora-schedule__nav" aria-label="Choose dates">
+        <a class="button" href="?from={{ previous_from }}">&larr; Previous week</a>
+        {% if not showing_today %}<a class="button" href="?">Today</a>{% endif %}
+        <a class="button" href="?from={{ next_from }}">Next week &rarr;</a>
+        <form method="get" class="trimora-schedule__jump">
+          <label for="schedule-from" class="visually-hidden">Start from date</label>
+          <input type="date" id="schedule-from" name="from" value="{{ first_day|date:'Y-m-d' }}">
+          <button type="submit" class="button">Go</button>
+        </form>
+      </nav>
+    </div>
+
+    {% for day in days %}
+      <section class="trimora-day{% if day.is_today %} trimora-day--today{% endif %}">
+        <h3 class="trimora-day__title">
+          {{ day.date|date:"l j F" }}
+          {% if day.is_today %}<span class="trimora-badge trimora-badge--confirmed">Today</span>{% endif %}
+          {% if day.appointments %}<span class="trimora-day__count">{{ day.appointments|length }} booked</span>{% endif %}
+        </h3>
+        {% if day.appointments %}
+          <ol class="trimora-day__list">
+            {% for appointment in day.appointments %}
+              <li class="trimora-appt">
+                <div class="trimora-appt__time">
+                  {{ appointment.start_time|time:"H:i" }}<span>&ndash;{{ appointment.end_time|time:"H:i" }}</span>
+                </div>
+                <div class="trimora-appt__body">
+                  <a class="trimora-appt__name" href="{% url 'admin:scheduling_appointment_change' appointment.pk %}">{{ appointment.customer_name }}</a>
+                  <span class="trimora-appt__service">{{ appointment.service.name }} &middot; {{ appointment.duration_minutes }}&nbsp;min</span>
+                  {% if appointment.customer_phone %}
+                    <a class="trimora-appt__phone" href="tel:{{ appointment.phone_link }}">{{ appointment.customer_phone }}</a>
+                  {% endif %}
+                  {% if appointment.customer_notes %}
+                    <p class="trimora-appt__notes">&ldquo;{{ appointment.customer_notes }}&rdquo;</p>
+                  {% endif %}
+                </div>
+                <span class="trimora-badge trimora-badge--{{ appointment.status|lower }}">{{ appointment.get_status_display }}</span>
+              </li>
+            {% endfor %}
+          </ol>
+        {% else %}
+          <p class="trimora-day__empty">No appointments.</p>
+        {% endif %}
+      </section>
+    {% endfor %}
+
+    <p class="trimora-schedule__footer">
+      Cancelled appointments are not shown here.
+      <a href="{% url 'admin:scheduling_appointment_changelist' %}">Open the full appointment list</a>.
+    </p>
+  {% endif %}
+</div>
+{% endblock %}

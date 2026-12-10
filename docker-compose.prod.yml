@@ -1,0 +1,105 @@
+# Trimora: production stack.
+#
+#   cp .env.example .env   # then fill in every value marked REQUIRED
+#   docker compose -f docker-compose.prod.yml up -d --build
+#
+# Caddy terminates HTTPS (certificates from Let's Encrypt, renewed
+# automatically) and forwards to nginx, which serves the React site and
+# proxies /api, the admin and /static to Gunicorn/Django. PostgreSQL sits on
+# an internal network with no route to the internet.
+
+name: trimora-prod
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-trimora}
+      POSTGRES_USER: ${POSTGRES_USER:-trimora}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+    networks:
+      - data
+
+  backend:
+    build:
+      context: ./backend
+      target: prod
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DJANGO_ENV: production
+      DJANGO_DEBUG: "false"
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?Set DJANGO_SECRET_KEY in .env}
+      DJANGO_ALLOWED_HOSTS: ${DJANGO_ALLOWED_HOSTS:?Set DJANGO_ALLOWED_HOSTS in .env}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      # Caddy and nginx each add one X-Forwarded-For hop.
+      NUM_PROXIES: ${NUM_PROXIES:-2}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-false}
+    volumes:
+      - media_data:/data/media
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - data
+      - web
+
+  frontend:
+    build:
+      context: ./frontend
+      target: prod
+      args:
+        # For the footer's "Staff login" link; STAFF_LOGIN_LINK=false hides it.
+        DJANGO_ADMIN_URL: ${DJANGO_ADMIN_URL:-admin/}
+        STAFF_LOGIN_LINK: ${STAFF_LOGIN_LINK:-true}
+    restart: unless-stopped
+    environment:
+      BACKEND_UPSTREAM: backend:8000
+      DJANGO_ADMIN_URL: ${DJANGO_ADMIN_URL:-admin/}
+    volumes:
+      - media_data:/srv/media:ro
+    depends_on:
+      backend:
+        condition: service_healthy
+    networks:
+      - web
+
+  proxy:
+    image: caddy:2-alpine
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN:?Set DOMAIN in .env}
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - frontend
+    networks:
+      - web
+
+networks:
+  # Database traffic only; no internet access.
+  data:
+    internal: true
+  web:
+
+volumes:
+  postgres_data:
+  media_data:
+  caddy_data:
+  caddy_config:

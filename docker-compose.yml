@@ -1,0 +1,120 @@
+# Trimora: local development stack.
+#
+#   docker compose up --build      start everything
+#   docker compose watch           same, plus live code sync and hot reload
+#
+#   Website  http://localhost:5173
+#   Admin    http://localhost:5173/admin/   (user "admin", see README)
+#   API      http://localhost:8000/api/v1/
+#   Database localhost:5433 (user, password and database "trimora"), for TablePlus etc.
+#
+# Every value has a development default; put overrides in a `.env` file.
+# For production use docker-compose.prod.yml instead.
+
+name: trimora
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-trimora}
+      POSTGRES_USER: ${POSTGRES_USER:-trimora}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-trimora}
+    ports:
+      # For database apps such as TablePlus. Only reachable from this computer;
+      # 5433 avoids clashing with a PostgreSQL installed on the host.
+      - "127.0.0.1:${DB_PORT:-5433}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U \"$${POSTGRES_USER}\" -d \"$${POSTGRES_DB}\""]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+
+  backend:
+    build:
+      context: ./backend
+      target: dev
+    restart: unless-stopped
+    environment:
+      DJANGO_ENV: development
+      DJANGO_DEBUG: "true"
+      DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:-django-insecure-dev-only-change-me}
+      # DEV_LAN_HOSTS (in .env) adds this computer's Wi-Fi IP so a phone on the
+      # same network can open the site; see "Testing on a phone" in the README.
+      DJANGO_ALLOWED_HOSTS: localhost,127.0.0.1,backend,${DEV_LAN_HOSTS:-}
+      DJANGO_ADMIN_URL: admin/
+      POSTGRES_HOST: db
+      POSTGRES_PORT: "5432"
+      POSTGRES_DB: ${POSTGRES_DB:-trimora}
+      POSTGRES_USER: ${POSTGRES_USER:-trimora}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-trimora}
+      BUSINESS_TIMEZONE: ${BUSINESS_TIMEZONE:-Europe/Brussels}
+      # Without an API key, emails are printed to this container's log.
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      DEFAULT_FROM_EMAIL: ${DEFAULT_FROM_EMAIL:-Trimora <bookings@trimora.example>}
+      SEED_DEMO_DATA: ${SEED_DEMO_DATA:-true}
+      DJANGO_SUPERUSER_USERNAME: ${DJANGO_SUPERUSER_USERNAME:-admin}
+      DJANGO_SUPERUSER_EMAIL: ${DJANGO_SUPERUSER_EMAIL:-admin@trimora.example}
+      DJANGO_SUPERUSER_PASSWORD: ${DJANGO_SUPERUSER_PASSWORD:-trimora-dev-password}
+    ports:
+      - "${BACKEND_PORT:-8000}:8000"
+    volumes:
+      - media_data:/data/media
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "/app/docker/healthcheck.py"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      # The first start migrates and loads demo data.
+      start_period: 120s
+    develop:
+      watch:
+        - action: sync
+          path: ./backend
+          target: /app
+          ignore:
+            - .venv/
+            - "**/__pycache__/"
+            - .pytest_cache/
+        - action: rebuild
+          path: ./backend/requirements.txt
+        - action: rebuild
+          path: ./backend/requirements-dev.txt
+
+  frontend:
+    build:
+      context: ./frontend
+      target: dev
+    restart: unless-stopped
+    environment:
+      # Vite forwards /api, /admin, /static and /media to Django.
+      VITE_PROXY_TARGET: http://backend:8000
+    ports:
+      - "${FRONTEND_PORT:-5173}:5173"
+    depends_on:
+      - backend
+    develop:
+      watch:
+        - action: sync
+          path: ./frontend/src
+          target: /app/src
+        - action: sync
+          path: ./frontend/public
+          target: /app/public
+        - action: sync
+          path: ./frontend/index.html
+          target: /app/index.html
+        - action: rebuild
+          path: ./frontend/package-lock.json
+        - action: rebuild
+          path: ./frontend/vite.config.ts
+
+volumes:
+  postgres_data:
+  media_data:
