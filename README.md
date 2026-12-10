@@ -27,6 +27,35 @@ after their appointment.** Staff run the schedule from the Django admin.
   lets them change their details or password, or delete their account. Booking
   without an account works exactly as before.
 
+## Screenshots
+
+![Home page: "Sharp cuts. Quiet confidence." with buttons to book an appointment or see services and prices](docs/screenshots/home.jpg)
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/services.jpg" alt="Services and prices page with photos, durations and prices"><br><sub>Services and prices</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/barbers.jpg" alt="Meet your barbers page with a barber's photo, specialties and services"><br><sub>The team</sub></td>
+  </tr>
+</table>
+
+**Booking an appointment**
+
+<table>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/booking-1-service.png" alt="Booking step 1: choose a service"><br><sub>1. Choose a service</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/booking-2-barber.png" alt="Booking step 2: choose a barber or any available barber"><br><sub>2. Choose a barber, or any available one</sub></td>
+  </tr>
+  <tr>
+    <td width="50%" align="center"><img src="docs/screenshots/booking-3-time.png" alt="Booking step 3: pick a date in the calendar and a free time"><br><sub>3. Pick a date and a free time</sub></td>
+    <td width="50%" align="center"><img src="docs/screenshots/booking-4-details.png" alt="Booking step 4: contact details, filled in for a logged-in customer"><br><sub>4. Your details, filled in when logged in</sub></td>
+  </tr>
+</table>
+
+<p align="center">
+  <img src="docs/screenshots/confirmation-email.png" alt="Confirmation email with the booking reference, appointment details and the shop's address" width="420"><br>
+  <sub>The confirmation email</sub>
+</p>
+
 ## Contents
 
 1. [Quick start](#quick-start)
